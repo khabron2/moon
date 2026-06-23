@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Fondamento:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fondamento", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Custom Immersive UI Color Palette */
+  --color-slate-deep: #0f1115;
+  --color-slate-dark: #12141a;
+  --color-slate-panel: #161a21;
+  --color-slate-card: #1e232b;
+  --color-slate-active: #242933;
+  
+  --color-gold-merchant: #c5a059;
+  --color-gold-cream: #f3e6c8;
+  --color-steel-muted: #5a5a66;
+  --color-text-main: #e0e0e0;
+}
+
+/* Custom gorgeous medieval scrollbars and scroll effects */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0f1115;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e232b;
+  border: 1px solid #c5a059/30;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c5a059;
+}
+
+/* Custom medieval fantasy glow text & button effects */
+.text-gold-glow {
+  text-shadow: 0 0 10px rgba(197, 160, 89, 0.25);
+}
+
+.gold-glow-button {
+  box-shadow: 0 0 15px rgba(197, 160, 89, 0.15);
+  transition: all 0.2s ease-in-out;
+}
+.gold-glow-button:hover {
+  box-shadow: 0 0 20px rgba(197, 160, 89, 0.35);
+}
+
