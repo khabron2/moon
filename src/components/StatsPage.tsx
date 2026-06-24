@@ -70,7 +70,7 @@ export const StatsPage: React.FC = () => {
       </p>
 
       {/* Stats Cards Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         {/* Cantidad Total de Objetos */}
         <div className="bg-[#1e232b] p-4 rounded-lg border border-[#2d3139]">
           <div className="flex items-center justify-between text-[#5a5a66] mb-2">
@@ -137,13 +137,13 @@ export const StatsPage: React.FC = () => {
         <div className="space-y-4">
           {categoryBreakdown.map((cat) => (
             <div key={cat.key} className="space-y-1.5" id={`stats-cat-${cat.key}`}>
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
                 <span className="font-medium text-[#e0e0e0] flex items-center gap-1.5">
                   <span className="text-sm select-none">{cat.icon}</span>
-                  {cat.label === 'DLC Between Dimensions' ? 'Between Dimensions' : cat.label}
+                  <span>{cat.label === 'DLC Between Dimensions' ? 'Between Dimensions' : cat.label}</span>
                 </span>
                 <span className="font-mono text-[11px] text-[#5a5a66]">
-                  {cat.count} items <span className="text-[#2d3139]">|</span> Promedio: <span className="text-[#c5a059] font-bold">{formatNum(cat.avgPrice)} G</span>
+                  {cat.count} items <span className="text-[#2d3139] hidden sm:inline">|</span> Promedio: <span className="text-[#c5a059] font-bold">{formatNum(cat.avgPrice)} G</span>
                 </span>
               </div>
               

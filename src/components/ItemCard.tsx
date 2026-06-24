@@ -90,18 +90,18 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
         animate={{ opacity: 1, y: 0 }}
         className={`relative flex items-center justify-between p-3 rounded-lg border transition-all duration-200 ${
           newGamePlus 
-            ? 'bg-[#1e232b] border-[#c5a059] shadow-[0_4px_10px_rgba(0,0,0,0.2)]' 
-            : 'bg-[#161a21] border-[#2d3139] hover:border-[#c5a059]/50'
+            ? 'bg-bg-card border-accent shadow-[0_4px_10px_rgba(0,0,0,0.2)]' 
+            : 'bg-bg-panel border-border-primary hover:border-accent/50'
         }`}
         id={`compact-${item.id}`}
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <span className="text-2xl select-none">{itemEmoji}</span>
           <div className="min-w-0 pr-2">
-            <h3 className="font-serif font-bold text-sm text-[#f3e6c8] truncate">
+            <h3 className="font-serif font-bold text-sm text-cream truncate">
               {item.name_es}
             </h3>
-            <p className="font-mono text-[11px] text-[#5a5a66] truncate">
+            <p className="font-mono text-[11px] text-muted truncate">
               {item.name_en}
             </p>
           </div>
@@ -109,17 +109,17 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
 
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <span className="text-[10px] text-[#5a5a66] block uppercase tracking-wider">Perfecto</span>
-            <span className="font-mono text-[#c5a059] font-bold text-sm flex items-center justify-end gap-1">
-              {formatNum(perfectPrice)} <Coins className="w-3 h-3 text-[#c5a059]" />
+            <span className="text-[10px] text-muted block uppercase tracking-wider">Perfecto</span>
+            <span className="font-mono text-accent font-bold text-sm flex items-center justify-end gap-1">
+              {formatNum(perfectPrice)} <Coins className="w-3 h-3 text-accent" />
             </span>
           </div>
 
           <div className="flex gap-1">
             <button 
               onClick={() => toggleFavorite(item.id)}
-              className={`p-1.5 rounded-md hover:bg-[#242933] transition-colors ${
-                isFavorite ? 'text-[#c5a059]' : 'text-[#5a5a66]'
+              className={`p-1.5 rounded-md hover:bg-bg-active transition-colors ${
+                isFavorite ? 'text-accent' : 'text-muted'
               }`}
               title="Añadir a favoritos"
               id={`fav-compact-btn-${item.id}`}
@@ -132,7 +132,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
                 const el = document.getElementById('comparator-section');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="p-1.5 rounded-md hover:bg-[#242933] text-[#5a5a66] hover:text-[#c5a059] transition-colors"
+              className="p-1.5 rounded-md hover:bg-bg-active text-muted hover:text-accent transition-colors"
               title="Comparar precios"
               id={`comp-compact-btn-${item.id}`}
             >
@@ -144,7 +144,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
                 const el = document.getElementById('calculator-section');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="p-1.5 rounded-md hover:bg-[#242933] text-[#5a5a66] hover:text-emerald-400 transition-colors"
+              className="p-1.5 rounded-md hover:bg-bg-active text-muted hover:text-emerald-500 transition-colors"
               title="Calculadora"
               id={`calc-compact-btn-${item.id}`}
             >
@@ -155,7 +155,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
 
         {newGamePlus && (
           <div className="absolute top-0 right-12 transform -translate-y-1/2">
-            <span className="px-1 text-[8px] bg-[#c5a059] text-[#161a21] font-sans font-extrabold uppercase rounded-full">
+            <span className="px-1 text-[8px] bg-accent text-bg-panel font-sans font-extrabold uppercase rounded-full">
               NG+
             </span>
           </div>
@@ -172,8 +172,8 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
       animate={{ opacity: 1, scale: 1 }}
       className={`relative rounded-xl p-5 border overflow-hidden transition-all duration-300 flex flex-col justify-between ${
         newGamePlus 
-          ? 'bg-[#1e232b] border-[#c5a059] shadow-[0_10px_20px_rgba(0,0,0,0.3)]' 
-          : 'bg-[#1e232b] border-[#2d3139] hover:border-[#c5a059]/40 hover:shadow-[0_4px_15px_rgba(0,0,0,0.2)]'
+          ? 'bg-bg-card border-accent shadow-[0_10px_20px_rgba(0,0,0,0.3)]' 
+          : 'bg-bg-card border-border-primary hover:border-accent/40 hover:shadow-[0_4px_15px_rgba(0,0,0,0.2)]'
       }`}
       id={`grid-card-${item.id}`}
     >
@@ -186,15 +186,15 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
         {/* Header: Emoji & Categories + Star */}
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <div className={`w-10 h-10 rounded bg-[#242933] border border-[#3f3f46] flex items-center justify-center text-2xl select-none`}>
+            <div className={`w-10 h-10 rounded bg-bg-active border border-border-secondary flex items-center justify-center text-2xl select-none`}>
               {itemEmoji}
             </div>
             <div>
-              <span className="text-[10px] font-sans text-[#5a5a66] uppercase tracking-widest block truncate max-w-[120px]">
+              <span className="text-[10px] font-sans text-muted uppercase tracking-widest block truncate max-w-[120px]">
                 {item.category === 'Cultura TCI (DLC)' ? 'Between Dimensions' : item.category}
               </span>
               {newGamePlus && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.25 text-[9px] bg-[#c5a059]/10 text-[#c5a059] font-sans font-bold border border-[#c5a059]/20 rounded uppercase">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.25 text-[9px] bg-accent/10 text-accent font-sans font-bold border border-accent/20 rounded uppercase">
                   <Award className="w-2.5 h-2.5" /> NG+ Mode
                 </span>
               )}
@@ -203,8 +203,8 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
 
           <button
             onClick={() => toggleFavorite(item.id)}
-            className={`p-1.5 rounded-lg hover:bg-[#242933] transition-all ${
-              isFavorite ? 'text-[#c5a059] scale-110' : 'text-[#5a5a66] hover:text-[#c5a059]'
+            className={`p-1.5 rounded-lg hover:bg-bg-active transition-all ${
+              isFavorite ? 'text-accent scale-110' : 'text-muted hover:text-accent'
             }`}
             title={isFavorite ? "Quitar de favoritos" : "Añadir a favoritos"}
             id={`fav-btn-${item.id}`}
@@ -215,16 +215,16 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
 
         {/* Item Titles */}
         <div className="mb-4">
-          <h3 className="font-serif font-bold text-lg text-[#f3e6c8] leading-tight">
+          <h3 className="font-serif font-bold text-lg text-cream leading-tight">
             {item.name_es}
           </h3>
-          <p className="font-mono text-xs text-[#5a5a66] italic">
+          <p className="font-mono text-xs text-muted italic">
             {item.name_en}
           </p>
         </div>
 
         {/* Price layout: RPG Table */}
-        <div className="space-y-2.5 bg-[#161a21]/50 rounded-lg p-3 border border-[#2d3139]/85 mb-4">
+        <div className="space-y-2.5 bg-bg-panel/50 rounded-lg p-3 border border-border-primary/85 mb-4">
           {/* Bajo Precio */}
           <div className="flex justify-between items-center text-xs">
             <span className="text-red-400 flex items-center gap-1">
@@ -232,18 +232,18 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
               Baja Popularidad:
             </span>
             <span className="font-mono text-red-400 font-bold">
-              {formatNum(lowPrice)} <span className="text-[10px] text-[#5a5a66]">G</span>
+              {formatNum(lowPrice)} <span className="text-[10px] text-muted">G</span>
             </span>
           </div>
 
           {/* Precio Perfecto */}
-          <div className="flex justify-between items-center text-sm border-y border-[#2d3139]/40 py-1.5 my-1.5">
-            <span className="text-[#c5a059] font-serif font-bold flex items-center gap-1">
-              <Coins className="w-3.5 h-3.5 text-[#c5a059] animate-pulse" />
+          <div className="flex justify-between items-center text-sm border-y border-border-primary/40 py-1.5 my-1.5">
+            <span className="text-accent font-serif font-bold flex items-center gap-1">
+              <Coins className="w-3.5 h-3.5 text-accent animate-pulse" />
               Precio Perfecto:
             </span>
-            <span className="font-mono text-[#c5a059] font-extrabold text-base">
-              {formatNum(perfectPrice)} <span className="text-[11px] text-[#c5a059] font-normal">G</span>
+            <span className="font-mono text-accent font-extrabold text-base">
+              {formatNum(perfectPrice)} <span className="text-[11px] text-accent font-normal">G</span>
             </span>
           </div>
 
@@ -254,18 +254,18 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
               Alta Popularidad:
             </span>
             <span className="font-mono text-emerald-400 font-bold">
-              {formatNum(highPrice)} <span className="text-[10px] text-[#5a5a66]">G</span>
+              {formatNum(highPrice)} <span className="text-[10px] text-muted">G</span>
             </span>
           </div>
 
           {/* Espejo */}
-          <div className="flex justify-between items-center text-xs pt-1.5 border-t border-[#2d3139]/40">
-            <span className="text-[#60a5fa] flex items-center gap-1">
+          <div className="flex justify-between items-center text-xs pt-1.5 border-t border-border-primary/40">
+            <span className="text-blue-400 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
               Valor Espejo:
             </span>
-            <span className="font-mono text-[#60a5fa] font-medium">
-              {formattedMirror} <span className="text-[10px] text-[#5a5a66]">G</span>
+            <span className="font-mono text-blue-400 font-medium">
+              {formattedMirror} <span className="text-[10px] text-muted">G</span>
             </span>
           </div>
         </div>
@@ -279,7 +279,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
             const el = document.getElementById('comparator-section');
             if (el) el.scrollIntoView({ behavior: 'smooth' });
           }}
-          className="flex items-center justify-center gap-1 py-1.5 px-2 text-[11px] rounded bg-[#242933] hover:bg-[#1e232b] text-[#e0e0e0] hover:text-[#c5a059] font-medium border border-[#3f3f46] hover:border-[#c5a059]/30 transition-all cursor-pointer"
+          className="flex items-center justify-center gap-1 py-1.5 px-2 text-[11px] rounded bg-bg-active hover:bg-bg-card text-text hover:text-accent font-medium border border-border-secondary hover:border-accent/30 transition-all cursor-pointer"
           id={`comp-btn-${item.id}`}
         >
           <Eye className="w-3.5 h-3.5" />
@@ -292,7 +292,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
             const el = document.getElementById('calculator-section');
             if (el) el.scrollIntoView({ behavior: 'smooth' });
           }}
-          className="flex items-center justify-center gap-1 py-1.5 px-2 text-[11px] rounded bg-[#242933] hover:bg-[#1e232b] text-[#e0e0e0] hover:text-emerald-400 font-medium border border-[#3f3f46] hover:border-[#c5a059]/30 transition-all cursor-pointer"
+          className="flex items-center justify-center gap-1 py-1.5 px-2 text-[11px] rounded bg-bg-active hover:bg-bg-card text-text hover:text-emerald-500 font-medium border border-border-secondary hover:border-accent/30 transition-all cursor-pointer"
           id={`calc-btn-${item.id}`}
         >
           <Calculator className="w-3.5 h-3.5" />

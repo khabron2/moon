@@ -32,21 +32,21 @@ export const InventoryCalculator: React.FC = () => {
 
   return (
     <div 
-      className="bg-[#161a21] border border-[#2d3139] rounded-xl p-5 shadow-lg relative overflow-hidden"
+      className="bg-bg-panel border border-border-primary rounded-xl p-5 shadow-lg relative overflow-hidden"
       id="calculator-section"
     >
       <div className="absolute top-0 right-0 p-3 opacity-10">
-        <Calculator className="w-16 h-16 text-[#c5a059]" />
+        <Calculator className="w-16 h-16 text-accent" />
       </div>
 
       <div className="flex items-center gap-2 mb-4">
-        <Calculator className="w-5 h-5 text-[#c5a059]" />
-        <h2 className="font-serif font-bold text-lg text-[#f3e6c8]">
+        <Calculator className="w-5 h-5 text-accent" />
+        <h2 className="font-serif font-bold text-lg text-cream">
           Calculadora de Inventario y Ventas
         </h2>
       </div>
 
-      <p className="text-xs text-[#5a5a66] mb-4 leading-relaxed">
+      <p className="text-xs text-muted mb-4 leading-relaxed">
         Estima el precio total de tu botín antes de regresar a la tienda Will &amp; Harri&apos;s para planificar tus mejoras de equipamiento o ampliaciones.
       </p>
 
@@ -54,17 +54,17 @@ export const InventoryCalculator: React.FC = () => {
         {/* Selection & Quantity Inputs */}
         <div className="space-y-4">
           <div>
-            <label htmlFor="calculator-item-select" className="block text-xs uppercase tracking-wider text-[#5a5a66] mb-1.5 font-medium">
+            <label htmlFor="calculator-item-select" className="block text-xs uppercase tracking-wider text-muted mb-1.5 font-medium">
               Objeto Obtenido
             </label>
             <select
               id="calculator-item-select"
               value={calculatorItemId}
               onChange={(e) => setCalculatorItemId(e.target.value)}
-              className="w-full bg-[#1e232b] border border-[#3f3f46] rounded-lg py-2.5 px-3 text-sm text-[#e0e0e0] focus:outline-none focus:border-[#c5a059] transition-colors font-sans cursor-pointer"
+              className="w-full bg-bg-card border border-border-secondary rounded-lg py-2.5 px-3 text-sm text-text focus:outline-none focus:border-accent transition-colors font-sans cursor-pointer"
             >
               {itemsSorted.map((item) => (
-                <option key={item.id} value={item.id}>
+                <option key={item.id} value={item.id} className="bg-bg-card text-text">
                   {item.name_es} ({item.name_en})
                 </option>
               ))}
@@ -72,14 +72,14 @@ export const InventoryCalculator: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="calculator-quantity-input" className="block text-xs uppercase tracking-wider text-[#5a5a66] mb-1.5 font-medium">
+            <label htmlFor="calculator-quantity-input" className="block text-xs uppercase tracking-wider text-muted mb-1.5 font-medium">
               Cantidad en Inventario
             </label>
             
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setCalculatorQuantity(Math.max(1, calculatorQuantity - 1))}
-                className="w-10 h-10 rounded-lg bg-[#242933] border border-[#3f3f46] hover:border-[#c5a059] flex items-center justify-center text-[#5a5a66] hover:text-[#e0e0e0] transition-colors cursor-pointer"
+                className="w-11 h-11 sm:w-10 sm:h-10 rounded-lg bg-bg-active border border-border-secondary hover:border-accent flex items-center justify-center text-muted hover:text-text transition-colors cursor-pointer"
                 title="Restar 1"
                 id="calc-sub-1"
               >
@@ -93,12 +93,12 @@ export const InventoryCalculator: React.FC = () => {
                 max="999"
                 value={calculatorQuantity}
                 onChange={(e) => setCalculatorQuantity(parseInt(e.target.value, 10))}
-                className="flex-1 bg-[#12141a] border border-[#3f3f46] rounded-lg h-10 text-center font-mono text-[#c5a059] focus:outline-none focus:border-[#c5a059]/50"
+                className="flex-1 bg-bg-dark border border-border-secondary rounded-lg h-11 sm:h-10 text-center font-mono text-accent focus:outline-none focus:border-accent/50"
               />
 
               <button
                 onClick={() => setCalculatorQuantity(calculatorQuantity + 1)}
-                className="w-10 h-10 rounded-lg bg-[#242933] border border-[#3f3f46] hover:border-[#c5a059] flex items-center justify-center text-[#5a5a66] hover:text-[#e0e0e0] transition-colors cursor-pointer"
+                className="w-11 h-11 sm:w-10 sm:h-10 rounded-lg bg-bg-active border border-border-secondary hover:border-accent flex items-center justify-center text-muted hover:text-text transition-colors cursor-pointer"
                 title="Sumar 1"
                 id="calc-add-1"
               >
@@ -109,7 +109,7 @@ export const InventoryCalculator: React.FC = () => {
 
           {/* Presets */}
           <div>
-            <span className="block text-[10px] uppercase tracking-wider text-[#5a5a66] mb-1.5 font-medium">
+            <span className="block text-[10px] uppercase tracking-wider text-muted mb-1.5 font-medium">
               Accesos Rápidos de Cantidad / Pilas (Stacks)
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -119,8 +119,8 @@ export const InventoryCalculator: React.FC = () => {
                   onClick={() => setCalculatorQuantity(preset)}
                   className={`px-3 py-1 text-xs rounded font-mono border transition-all cursor-pointer ${
                     calculatorQuantity === preset
-                      ? 'bg-[#c5a059]/10 hover:bg-[#c5a059]/20 text-[#c5a059] border-[#c5a059]/30 font-bold'
-                      : 'bg-[#12141a] border-[#3f3f46] hover:border-[#5a5a66] text-[#5a5a66]'
+                      ? 'bg-accent/10 hover:bg-accent/20 text-accent border-accent/30 font-bold'
+                      : 'bg-bg-dark border border-border-secondary hover:border-muted text-muted'
                   }`}
                   id={`preset-${preset}`}
                 >
@@ -132,41 +132,41 @@ export const InventoryCalculator: React.FC = () => {
         </div>
 
         {/* Calculation Summary Box */}
-        <div className="bg-[#12141a] rounded-xl border border-[#2d3139]/80 p-5 flex flex-col justify-between">
+        <div className="bg-bg-dark rounded-xl border border-border-primary/80 p-5 flex flex-col justify-between">
           <div className="space-y-3">
             <div className="flex justify-between items-center text-xs">
-              <span className="text-[#5a5a66]">Objeto seleccionado:</span>
-              <span className="font-semibold text-[#e0e0e0]">{selectedItem.name_es}</span>
+              <span className="text-muted">Objeto seleccionado:</span>
+              <span className="font-semibold text-text">{selectedItem.name_es}</span>
             </div>
 
             <div className="flex justify-between items-center text-xs">
-              <span className="text-[#5a5a66]">Precio unitario perfecto:</span>
-              <span className="font-mono text-[#c5a059]">{formatNum(singlePrice)} G</span>
+              <span className="text-muted">Precio unitario perfecto:</span>
+              <span className="font-mono text-accent">{formatNum(singlePrice)} G</span>
             </div>
 
-            <div className="flex justify-between items-center text-xs pb-3 border-b border-[#2d3139]/40">
-              <span className="text-[#5a5a66]">Multiplicador activo:</span>
-              <span className={`font-semibold ${newGamePlus ? 'text-[#c5a059]' : 'text-[#5a5a66]'}`}>
+            <div className="flex justify-between items-center text-xs pb-3 border-b border-border-primary/40">
+              <span className="text-muted">Multiplicador activo:</span>
+              <span className={`font-semibold ${newGamePlus ? 'text-accent' : 'text-muted'}`}>
                 {newGamePlus ? 'New Game+ (x10)' : 'Juego Base (x1)'}
               </span>
             </div>
           </div>
 
           <div className="mt-4 pt-1">
-            <span className="block text-[10px] uppercase tracking-widest text-[#5a5a66]">
+            <span className="block text-[10px] uppercase tracking-widest text-muted">
               Valor Estimado Total de Venta
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="font-mono text-3xl font-extrabold text-[#e0e0e0] tracking-tight">
+              <span className="font-mono text-3xl font-extrabold text-text tracking-tight">
                 {formatNum(totalPrice)}
               </span>
-              <span className="text-sm text-[#c5a059] uppercase tracking-wider font-bold">
+              <span className="text-sm text-accent uppercase tracking-wider font-bold">
                 Gold
               </span>
             </div>
           </div>
 
-          <p className="text-[10px] text-[#5a5a66] italic mt-3 leading-tight">
+          <p className="text-[10px] text-muted italic mt-3 leading-tight">
             * Este total se basa en el **Precio Perfecto**. Si la popularidad baja o sube, el valor total fluctúa un ±25% respectivamente.
           </p>
         </div>

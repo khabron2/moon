@@ -25,7 +25,9 @@ import {
   Filter,
   CheckCircle,
   HelpCircle,
-  Coins
+  Coins,
+  Maximize,
+  Minimize
 } from 'lucide-react';
 
 export default function App() {
@@ -50,12 +52,54 @@ export default function App() {
   } = useAppStore();
 
   const [activeTab, setActiveTab] = useState<'catalog' | 'tools' | 'stats' | 'tips'>('catalog');
+  const [isImmersive, setIsImmersive] = useState(false);
 
-  // Handle setting/removing "dark" class on body element if needed
+  // Sync fullscreen state if exited via Escape key
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      const isCurrentlyFullscreen = !!document.fullscreenElement;
+      setIsImmersive(isCurrentlyFullscreen);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, []);
+
+  const toggleImmersive = () => {
+    if (!isImmersive) {
+      setIsImmersive(true);
+      try {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen();
+        }
+      } catch (err) {
+        console.warn("Fullscreen request not allowed or supported in this context:", err);
+      }
+    } else {
+      setIsImmersive(false);
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      } catch (err) {
+        console.warn("Fullscreen exit error:", err);
+      }
+    }
+  };
+
+  // Handle setting/removing "dark" and "light" classes on document root
   useEffect(() => {
     const root = window.document.documentElement;
-    root.classList.add('dark');
-    root.style.backgroundColor = '#0f1115'; // charcoal deep
+    if (themeMode === 'light') {
+      root.classList.remove('dark');
+      root.classList.add('light');
+      root.style.backgroundColor = '#faf8f4'; // Medieval warm parchment background
+    } else {
+      root.classList.remove('light');
+      root.classList.add('dark');
+      root.style.backgroundColor = '#0f1115'; // Charcoal deep background
+    }
   }, [themeMode]);
 
   // Filter and Sort Items
@@ -116,149 +160,164 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0f1115] text-[#e0e0e0] font-sans">
+    <div className="min-h-screen bg-bg-deep text-text font-sans">
       
       {/* Decorative medieval framing */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 h-1 z-50 bg-[#c5a059]" />
+      <div className="pointer-events-none fixed inset-x-0 top-0 h-1 z-50 bg-accent" />
 
       {/* Main Header */}
-      <header className="border-b sticky top-0 z-40 bg-[#161a21]/95 border-[#2d3139] backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          
-          {/* Logo & Subtitle */}
-          <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded bg-[#1e232b] border ${
-              newGamePlus ? 'border-[#c5a059] shadow-[0_0_10px_rgba(197,160,89,0.3)]' : 'border-[#2d3139]'
-            } flex items-center justify-center text-2xl select-none`}>
-              🏪
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-serif font-extrabold text-xl sm:text-2xl tracking-tight text-[#f3e6c8] flex items-center gap-1.5 text-gold-glow">
-                  Moonlighter Price Guide
-                </h1>
-                {newGamePlus && (
-                  <span className="animate-pulse bg-[#c5a059] text-[#161a21] text-[10px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded uppercase leading-none">
-                    NG+ x10
-                  </span>
-                )}
-              </div>
-              <p className="font-sans text-[11px] sm:text-xs text-[#5a5a66]">
-                Consulta instantánea de precios perfectos para mercaderes aventureros
-              </p>
-            </div>
-          </div>
-
-          {/* Quick Config Toggles */}
-          <div className="flex items-center gap-2 flex-wrap justify-end">
+      {!isImmersive && (
+        <header className="border-b sticky top-0 z-40 bg-bg-panel/95 border-border-primary backdrop-blur-md">
+          <div className="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
             
-            {/* New Game Plus Mode */}
-            <button
-              onClick={toggleNewGamePlus}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-extrabold border transition-all cursor-pointer ${
-                newGamePlus 
-                  ? 'bg-[#c5a059] text-[#161a21] border-[#c5a059] shadow-[0_0_15px_rgba(197,160,89,0.3)] hover:bg-[#f3e6c8]'
-                  : 'bg-[#1e232b] border-[#2d3139] hover:border-[#c5a059]/40 text-[#5a5a66] hover:text-[#e0e0e0]'
-              }`}
-              title="Alternar modo de Juego Avanzado (Multiplicador de Precios x10)"
-              id="ng-plus-header-toggle"
-            >
-              <Award className={`w-4.5 h-4.5 ${newGamePlus ? 'fill-current' : ''}`} />
-              <span>New Game+</span>
-            </button>
-
-            {/* View Mode (Grid vs Compact "Modo Mercader") */}
-            <button
-              onClick={() => setViewMode(viewMode === 'grid' ? 'compact' : 'grid')}
-              className="p-1.5 rounded bg-[#1e232b] border border-[#2d3139] hover:border-[#c5a059]/40 text-[#e0e0e0] transition-all cursor-pointer"
-              title={viewMode === 'grid' ? 'Activar Modo Mercader (Vista Compacta)' : 'Activar Vista de Rejilla (Completa)'}
-              id="view-mode-toggle"
-            >
-              {viewMode === 'grid' ? (
-                <div className="flex items-center gap-1 px-1 text-xs font-bold uppercase tracking-wider">
-                  <List className="w-4 h-4" />
-                  <span className="text-[10px]">Modo Mercader</span>
+            {/* Logo & Subtitle */}
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded bg-bg-card border ${
+                newGamePlus ? 'border-accent shadow-[0_0_10px_rgba(197,160,89,0.3)]' : 'border-border-primary'
+              } flex items-center justify-center text-2xl select-none`}>
+                🏪
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="font-serif font-extrabold text-xl sm:text-2xl tracking-tight text-cream flex items-center gap-1.5 text-gold-glow">
+                    Moonlighter Price Guide
+                  </h1>
+                  {newGamePlus && (
+                    <span className="animate-pulse bg-accent text-bg-panel text-[10px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded uppercase leading-none">
+                      NG+ x10
+                    </span>
+                  )}
                 </div>
-              ) : (
-                <div className="flex items-center gap-1 px-1 text-xs font-bold uppercase tracking-wider">
-                  <Grid className="w-4 h-4" />
-                  <span className="text-[10px]">Detalle</span>
-                </div>
-              )}
-            </button>
+                <p className="font-sans text-[11px] sm:text-xs text-muted">
+                  Consulta instantánea de precios perfectos para mercaderes aventureros
+                </p>
+              </div>
+            </div>
 
-            {/* Light / Dark Mode switch (aesthetic parchment decoration) */}
-            <button
-              onClick={toggleThemeMode}
-              className="p-2 rounded bg-[#1e232b] border border-[#2d3139] hover:border-[#c5a059]/40 text-[#c5a059] transition-all cursor-pointer"
-              title="Cambiar tema visual"
-              id="theme-toggle"
-            >
-              {themeMode === 'dark' ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
-            </button>
+            {/* Quick Config Toggles */}
+            <div className="flex items-center gap-2 flex-wrap justify-end">
+              
+              {/* New Game Plus Mode */}
+              <button
+                onClick={toggleNewGamePlus}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-extrabold border transition-all cursor-pointer ${
+                  newGamePlus 
+                    ? 'bg-accent text-bg-panel border-accent shadow-[0_0_15px_rgba(197,160,89,0.3)] hover:opacity-90'
+                    : 'bg-bg-card border-border-primary hover:border-accent/40 text-muted hover:text-text'
+                }`}
+                title="Alternar modo de Juego Avanzado (Multiplicador de Precios x10)"
+                id="ng-plus-header-toggle"
+              >
+                <Award className={`w-4.5 h-4.5 ${newGamePlus ? 'fill-current' : ''}`} />
+                <span>New Game+</span>
+              </button>
+
+              {/* View Mode (Grid vs Compact "Modo Mercader") */}
+              <button
+                onClick={() => setViewMode(viewMode === 'grid' ? 'compact' : 'grid')}
+                className="p-1.5 rounded bg-bg-card border border-border-primary hover:border-accent/40 text-text transition-all cursor-pointer"
+                title={viewMode === 'grid' ? 'Activar Modo Mercader (Vista Compacta)' : 'Activar Vista de Rejilla (Completa)'}
+                id="view-mode-toggle"
+              >
+                {viewMode === 'grid' ? (
+                  <div className="flex items-center gap-1 px-1 text-xs font-bold uppercase tracking-wider">
+                    <List className="w-4 h-4" />
+                    <span className="text-[10px]">Modo Mercader</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1 px-1 text-xs font-bold uppercase tracking-wider">
+                    <Grid className="w-4 h-4" />
+                    <span className="text-[10px]">Detalle</span>
+                  </div>
+                )}
+              </button>
+
+              {/* Light / Dark Mode switch (aesthetic parchment decoration) */}
+              <button
+                onClick={toggleThemeMode}
+                className="p-2 rounded bg-bg-card border border-border-primary hover:border-accent/40 text-accent transition-all cursor-pointer"
+                title="Cambiar tema visual"
+                id="theme-toggle"
+              >
+                {themeMode === 'dark' ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
+              </button>
+
+              {/* Immersive / Fullscreen Mode Toggle */}
+              <button
+                onClick={toggleImmersive}
+                className="p-2 rounded bg-bg-card border border-border-primary hover:border-accent/40 text-accent transition-all cursor-pointer flex items-center gap-1.5"
+                title="Modo Pantalla Completa (Inmersivo)"
+                id="immersive-toggle"
+              >
+                <Maximize className="w-4.5 h-4.5" />
+                <span className="hidden md:inline text-xs font-bold">Pantalla Completa</span>
+              </button>
+
+            </div>
 
           </div>
-
-        </div>
-      </header>
+        </header>
+      )}
 
       {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-4 py-5 sm:py-7">
+      <main className={isImmersive ? "w-full max-w-none px-2 sm:px-4 py-3" : "max-w-7xl mx-auto px-4 py-5 sm:py-7"}>
         
         {/* Navigation Tabs (Libro de Mercader antiguo bookmarks) */}
-        <div className="flex justify-center sm:justify-start items-center border-b border-[#2d3139] mb-6 gap-2 flex-wrap">
-          <button
-            onClick={() => setActiveTab('catalog')}
-            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wide border-t-2 border-x transition-all rounded-t-lg -mb-[1px] cursor-pointer ${
-              activeTab === 'catalog'
-                ? 'bg-[#161a21] border-[#2d3139] text-[#f3e6c8] border-t-[#c5a059] border-x-[#2d3139] font-extrabold'
-                : 'bg-[#0f1115]/50 hover:bg-[#161a21] text-[#5a5a66] hover:text-[#e0e0e0] border-transparent'
-            }`}
-            id="tab-catalog"
-          >
-            <Search className="w-4 h-4" />
-            <span>Inventario / Buscador</span>
-          </button>
+        {!isImmersive && (
+          <div className="flex overflow-x-auto scrollbar-none justify-start sm:justify-start items-center border-b border-border-primary mb-6 gap-1 sm:gap-2 -mx-4 px-4 sm:mx-0 sm:px-0">
+            <button
+              onClick={() => setActiveTab('catalog')}
+              className={`flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wide border-t-2 border-x transition-all rounded-t-lg -mb-[1px] cursor-pointer shrink-0 ${
+                activeTab === 'catalog'
+                  ? 'bg-bg-panel border-border-primary text-cream border-t-accent border-x-border-primary font-extrabold'
+                  : 'bg-bg-deep/50 hover:bg-bg-panel text-muted hover:text-text border-transparent'
+              }`}
+              id="tab-catalog"
+            >
+              <Search className="w-4 h-4" />
+              <span><span className="hidden sm:inline">Inventario / </span>Buscador</span>
+            </button>
 
-          <button
-            onClick={() => setActiveTab('tools')}
-            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wide border-t-2 border-x transition-all rounded-t-lg -mb-[1px] cursor-pointer ${
-              activeTab === 'tools'
-                ? 'bg-[#161a21] border-[#2d3139] text-[#f3e6c8] border-t-[#c5a059] border-x-[#2d3139] font-extrabold'
-                : 'bg-[#0f1115]/50 hover:bg-[#161a21] text-[#5a5a66] hover:text-[#e0e0e0] border-transparent'
-            }`}
-            id="tab-tools"
-          >
-            <Calculator className="w-4 h-4" />
-            <span>Comparador y Calculadora</span>
-          </button>
+            <button
+              onClick={() => setActiveTab('tools')}
+              className={`flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wide border-t-2 border-x transition-all rounded-t-lg -mb-[1px] cursor-pointer shrink-0 ${
+                activeTab === 'tools'
+                  ? 'bg-bg-panel border-border-primary text-cream border-t-accent border-x-border-primary font-extrabold'
+                  : 'bg-bg-deep/50 hover:bg-bg-panel text-muted hover:text-text border-transparent'
+              }`}
+              id="tab-tools"
+            >
+              <Calculator className="w-4 h-4" />
+              <span><span className="hidden sm:inline">Comparador / </span>Calculadora</span>
+            </button>
 
-          <button
-            onClick={() => setActiveTab('stats')}
-            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wide border-t-2 border-x transition-all rounded-t-lg -mb-[1px] cursor-pointer ${
-              activeTab === 'stats'
-                ? 'bg-[#161a21] border-[#2d3139] text-[#f3e6c8] border-t-[#c5a059] border-x-[#2d3139] font-extrabold'
-                : 'bg-[#0f1115]/50 hover:bg-[#161a21] text-[#5a5a66] hover:text-[#e0e0e0] border-transparent'
-            }`}
-            id="tab-stats"
-          >
-            <BarChart3 className="w-4 h-4" />
-            <span>Estadísticas</span>
-          </button>
+            <button
+              onClick={() => setActiveTab('stats')}
+              className={`flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wide border-t-2 border-x transition-all rounded-t-lg -mb-[1px] cursor-pointer shrink-0 ${
+                activeTab === 'stats'
+                  ? 'bg-bg-panel border-border-primary text-cream border-t-accent border-x-border-primary font-extrabold'
+                  : 'bg-bg-deep/50 hover:bg-bg-panel text-muted hover:text-text border-transparent'
+              }`}
+              id="tab-stats"
+            >
+              <BarChart3 className="w-4 h-4" />
+              <span>Estadísticas</span>
+            </button>
 
-          <button
-            onClick={() => setActiveTab('tips')}
-            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wide border-t-2 border-x transition-all rounded-t-lg -mb-[1px] cursor-pointer ${
-              activeTab === 'tips'
-                ? 'bg-[#161a21] border-[#2d3139] text-[#f3e6c8] border-t-[#c5a059] border-x-[#2d3139] font-extrabold'
-                : 'bg-[#0f1115]/50 hover:bg-[#161a21] text-[#5a5a66] hover:text-[#e0e0e0] border-transparent'
-            }`}
-            id="tab-tips"
-          >
-            <BookOpen className="w-4 h-4" />
-            <span>Consejos del Mercader</span>
-          </button>
-        </div>
+            <button
+              onClick={() => setActiveTab('tips')}
+              className={`flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wide border-t-2 border-x transition-all rounded-t-lg -mb-[1px] cursor-pointer shrink-0 ${
+                activeTab === 'tips'
+                  ? 'bg-bg-panel border-border-primary text-cream border-t-accent border-x-border-primary font-extrabold'
+                  : 'bg-bg-deep/50 hover:bg-bg-panel text-muted hover:text-text border-transparent'
+              }`}
+              id="tab-tips"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span><span className="hidden sm:inline">Consejos del Mercader</span><span className="sm:hidden">Consejos</span></span>
+            </button>
+          </div>
+        )}
 
         {/* Dynamic Screens */}
         <div className="space-y-6">
@@ -268,23 +327,23 @@ export default function App() {
             <div className="space-y-6">
               
               {/* Search & filters panel wrapper */}
-              <div className="p-4 rounded-xl border bg-[#161a21] border-[#2d3139]">
+              <div className="p-4 rounded-xl border bg-bg-panel border-border-primary">
                 
                 {/* Search upper area */}
                 <div className="relative mb-4">
-                  <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-[#5a5a66] w-5 h-5" />
+                  <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-muted w-5 h-5" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Buscar por Nombre en Español, Inglés o Golem, Gelatina, Crystal, Rich..."
-                    className="w-full font-sans pl-11 pr-4 py-3 text-sm rounded-lg border transition-colors outline-none bg-[#1e232b] border-[#3f3f46] text-[#e0e0e0] focus:border-[#c5a059]"
+                    className="w-full font-sans pl-11 pr-4 py-3 text-sm rounded-lg border transition-colors outline-none bg-bg-card border-border-secondary text-text focus:border-accent"
                     id="global-search-input"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-xs text-[#5a5a66] hover:text-[#c5a059] bg-[#0f1115]/50 px-2 py-0.5 rounded cursor-pointer border border-[#3f3f46]"
+                      className="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-xs text-muted hover:text-accent bg-bg-deep/50 px-2 py-0.5 rounded cursor-pointer border border-border-secondary"
                       id="clear-search-btn"
                     >
                       Limpiar
@@ -294,18 +353,18 @@ export default function App() {
 
                 {/* Categories Scrollable Container/List */}
                 <div className="mb-4">
-                  <span className="block text-[11px] uppercase tracking-wider text-[#5a5a66] mb-2 font-bold font-sans">
+                  <span className="block text-[11px] uppercase tracking-wider text-muted mb-2 font-bold font-sans">
                     Filtrar por Categoría / Mazmorra
                   </span>
 
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex overflow-x-auto scrollbar-none gap-1.5 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap md:pb-0">
                     {/* All categories */}
                     <button
                       onClick={() => setActiveCategory('All')}
-                      className={`px-3 py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
+                      className={`px-3 py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer shrink-0 ${
                         activeCategory === 'All'
-                          ? 'bg-[#c5a059] text-[#161a21] border-[#c5a059] font-extrabold'
-                          : 'bg-[#1e232b] border-[#2d3139] text-[#5a5a66] hover:text-[#e0e0e0] hover:bg-[#242933]'
+                          ? 'bg-accent text-bg-panel border-accent font-extrabold'
+                          : 'bg-bg-card border-border-primary text-muted hover:text-text hover:bg-bg-active'
                       }`}
                       id="cat-button-all"
                     >
@@ -315,14 +374,14 @@ export default function App() {
                     {/* Favorites */}
                     <button
                       onClick={() => setActiveCategory('Favorites')}
-                      className={`px-3 py-2 text-xs font-bold rounded-lg border transition-all flex items-center gap-1.5 cursor-pointer ${
+                      className={`px-3 py-2 text-xs font-bold rounded-lg border transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
                         activeCategory === 'Favorites'
-                          ? 'bg-[#c5a059] text-[#161a21] border-[#c5a059] font-extrabold'
-                          : 'bg-[#1e232b] border-[#2d3139] text-[#5a5a66] hover:text-[#c5a059] hover:bg-[#242933]'
+                          ? 'bg-accent text-bg-panel border-accent font-extrabold'
+                          : 'bg-bg-card border-border-primary text-muted hover:text-accent hover:bg-bg-active'
                       }`}
                       id="cat-button-favorites"
                     >
-                      <Star className="w-3.5 h-3.5 fill-current text-[#c5a059]" />
+                      <Star className={`w-3.5 h-3.5 fill-current ${activeCategory === 'Favorites' ? 'text-bg-panel' : 'text-accent'}`} />
                       <span>Mis Favoritos ({favorites.length})</span>
                     </button>
 
@@ -331,10 +390,10 @@ export default function App() {
                       <button
                         key={cat.key}
                         onClick={() => setActiveCategory(cat.key)}
-                        className={`px-3 py-2 text-xs font-bold rounded-lg border transition-all flex items-center gap-1.5 cursor-pointer ${
+                        className={`px-3 py-2 text-xs font-bold rounded-lg border transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
                           activeCategory === cat.key
-                            ? 'bg-[#c5a059]/10 text-[#c5a059] border-[#c5a059]/40 font-extrabold shadow-sm'
-                            : 'bg-[#1e232b] border-[#2d3139] text-[#5a5a66] hover:text-[#e0e0e0] hover:bg-[#242933]'
+                            ? 'bg-accent/10 text-accent border-accent/40 font-extrabold shadow-sm'
+                            : 'bg-bg-card border-border-primary text-muted hover:text-text hover:bg-bg-active'
                         }`}
                         id={`cat-button-${cat.key}`}
                       >
@@ -345,83 +404,19 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Filters Row: Sort order, level etc. */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-3 border-t border-[#2d3139]/40">
-                  
-                  {/* Price Tier Filters */}
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] uppercase font-bold text-[#5a5a66]">
-                      Rango de Precios:
-                    </span>
-                    <div className="inline-flex rounded-lg p-0.5 bg-[#12141a] border border-[#2d3139]">
-                      {(['all', 'low', 'medium', 'high'] as const).map((tier) => (
-                        <button
-                          key={tier}
-                          onClick={() => setPriceFilter(tier)}
-                          className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-all cursor-pointer ${
-                            priceFilter === tier
-                              ? 'bg-[#c5a059]/10 text-[#c5a059] border border-[#c5a059]/20 font-bold'
-                              : 'text-[#5a5a66] hover:text-[#e0e0e0]'
-                          }`}
-                          id={`filter-tier-${tier}`}
-                        >
-                          {tier === 'all' && 'Todos'}
-                          {tier === 'low' && 'Bajo (< 500)'}
-                          {tier === 'medium' && 'Medio (500-5000)'}
-                          {tier === 'high' && 'Alto (> 5000)'}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
 
-                  {/* Ordering Buttons */}
-                  <div className="flex items-center gap-3">
-                    <span className="text-[10px] uppercase font-bold text-[#5a5a66]">
-                      Ordenar por:
-                    </span>
-                    <div className="inline-flex rounded-lg p-0.5 bg-[#12141a] border border-[#2d3139]">
-                      {(['name', 'price', 'category'] as const).map((sort) => (
-                        <button
-                          key={sort}
-                          onClick={() => setSortBy(sort)}
-                          className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-all cursor-pointer ${
-                            sortBy === sort
-                              ? 'bg-[#c5a059]/10 text-[#c5a059] border border-[#c5a059]/20 font-bold'
-                              : 'text-[#5a5a66] hover:text-[#e0e0e0]'
-                          }`}
-                          id={`sort-by-${sort}`}
-                        >
-                          {sort === 'name' && 'Nombre'}
-                          {sort === 'price' && 'Precio Perfecto'}
-                          {sort === 'category' && 'Categoría'}
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* Order Asc/Desc Icon button */}
-                    <button
-                      onClick={toggleSortOrder}
-                      className="p-1.5 rounded bg-[#1e232b] border border-[#2d3139] hover:border-[#c5a059] text-[#5a5a66] hover:text-[#e0e0e0] transition-colors cursor-pointer"
-                      title={sortOrder === 'asc' ? 'Orden Ascendente' : 'Orden Descendente'}
-                      id="toggle-sort-order"
-                    >
-                      <ArrowUpDown className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                </div>
 
               </div>
 
               {/* Status Header */}
-              <div className="flex items-center justify-between text-xs text-[#5a5a66]">
+              <div className="flex items-center justify-between text-xs text-muted">
                 <span>
-                  Mostrando <strong className="text-[#e0e0e0] font-bold">{filteredAndSortedItems.length}</strong> objetos encontrados.
+                  Mostrando <strong className="text-text font-bold">{filteredAndSortedItems.length}</strong> objetos encontrados.
                 </span>
                 {(searchQuery || activeCategory !== 'All' || priceFilter !== 'all') && (
                   <button
                     onClick={resetFilters}
-                    className="text-[#c5a059] hover:underline cursor-pointer font-bold"
+                    className="text-accent hover:underline cursor-pointer font-bold"
                     id="reset-all-filters-btn"
                   >
                     Restablecer Filtros
@@ -441,13 +436,13 @@ export default function App() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12 bg-[#161a21] border border-[#2d3139] rounded-xl p-8">
-                  <HelpCircle className="w-12 h-12 text-[#5a5a66] mx-auto mb-3" />
-                  <p className="font-serif font-bold text-[#e0e0e0]">No se encontraron artículos</p>
-                  <p className="text-xs text-[#5a5a66] mt-1">Prueba a buscar con otra combinación de palabras o restabla los filtros.</p>
+                <div className="text-center py-12 bg-bg-panel border border-border-primary rounded-xl p-8">
+                  <HelpCircle className="w-12 h-12 text-muted mx-auto mb-3" />
+                  <p className="font-serif font-bold text-text">No se encontraron artículos</p>
+                  <p className="text-xs text-muted mt-1">Prueba a buscar con otra combinación de palabras o restabla los filtros.</p>
                   <button
                     onClick={resetFilters}
-                    className="mt-4 px-4 py-2 bg-[#242933] hover:bg-[#1e232b] text-[#e0e0e0] text-xs font-semibold rounded border border-[#3f3f46] hover:border-[#c5a059] transition-colors cursor-pointer"
+                    className="mt-4 px-4 py-2 bg-bg-active hover:bg-bg-card text-text text-xs font-semibold rounded border border-border-secondary hover:border-accent transition-colors cursor-pointer"
                     id="not-found-reset-btn"
                   >
                     Mostrar todos los objetos
@@ -481,14 +476,29 @@ export default function App() {
       </main>
 
       {/* Footer credits and details */}
-      <footer className="mt-16 border-t py-8 text-center text-xs text-[#5a5a66] bg-[#161a21]/50 border-[#2d3139]">
-        <p className="mb-2">
-          <strong className="text-[#f3e6c8]">Moonlighter Price Guide</strong> © {new Date().getFullYear()} — Diseñado para el aventurero mercader inteligente de Rynoka.
-        </p>
-        <p className="text-[10px] text-[#5a5a66]">
-          Esta útil enciclopedia cubre las tasaciones del Juego Base, la Mazmorra Interdimensional, el DLC Between Dimensions y los multiplicadores de New Game+.
-        </p>
-      </footer>
+      {!isImmersive && (
+        <footer className="mt-16 border-t py-8 text-center text-xs text-muted bg-bg-panel/50 border-border-primary">
+          <p className="mb-2">
+            <strong className="text-cream">Moonlighter Price Guide</strong> © {new Date().getFullYear()} — Diseñado para el aventurero mercader inteligente de Rynoka.
+          </p>
+          <p className="text-[10px] text-muted">
+            Esta útil enciclopedia cubre las tasaciones del Juego Base, la Mazmorra Interdimensional, el DLC Between Dimensions y los multiplicadores de New Game+.
+          </p>
+        </footer>
+      )}
+
+      {/* Floating Exit Fullscreen Button */}
+      {isImmersive && (
+        <button
+          onClick={toggleImmersive}
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-accent hover:bg-accent/90 text-bg-panel shadow-2xl transition-all cursor-pointer font-extrabold text-xs uppercase border border-accent/20 tracking-wider font-sans"
+          id="floating-exit-immersive"
+          title="Salir del Modo Pantalla Completa"
+        >
+          <Minimize className="w-4 h-4" />
+          <span>Salir Pantalla Completa</span>
+        </button>
+      )}
 
     </div>
   );

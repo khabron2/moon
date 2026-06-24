@@ -6,17 +6,52 @@
   --font-serif: "Fondamento", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Custom Immersive UI Color Palette */
-  --color-slate-deep: #0f1115;
-  --color-slate-dark: #12141a;
-  --color-slate-panel: #161a21;
-  --color-slate-card: #1e232b;
-  --color-slate-active: #242933;
+  /* Custom Dynamic Immersive UI Color Palette */
+  --color-bg-deep: var(--bg-deep);
+  --color-bg-dark: var(--bg-dark);
+  --color-bg-panel: var(--bg-panel);
+  --color-bg-card: var(--bg-card);
+  --color-bg-active: var(--bg-active);
   
-  --color-gold-merchant: #c5a059;
-  --color-gold-cream: #f3e6c8;
-  --color-steel-muted: #5a5a66;
-  --color-text-main: #e0e0e0;
+  --color-accent: var(--color-accent);
+  --color-cream: var(--color-cream);
+  --color-muted: var(--color-muted);
+  --color-text: var(--color-text);
+  
+  --color-border-primary: var(--border-primary);
+  --color-border-secondary: var(--border-secondary);
+}
+
+:root {
+  --bg-deep: #0f1115;
+  --bg-dark: #12141a;
+  --bg-panel: #161a21;
+  --bg-card: #1e232b;
+  --bg-active: #242933;
+  
+  --color-accent: #c5a059;
+  --color-cream: #f3e6c8;
+  --color-muted: #8e8e9f; /* Brighter for dark mode to have better contrast */
+  --color-text: #e0e0e0;
+  
+  --border-primary: #2d3139;
+  --border-secondary: #3f3f46;
+}
+
+.light {
+  --bg-deep: #faf8f4;      /* Medieval warm parchment background */
+  --bg-dark: #f3ecdb;      /* Muted leather desk underlay */
+  --bg-panel: #efe4cb;     /* Antique notebook sheet */
+  --bg-card: #e4d7bd;      /* Aged parchment paper container */
+  --bg-active: #d6c6a8;    /* Darkened select ribbon */
+  
+  --color-accent: #b45309;  /* Deep amber / goldsmith */
+  --color-cream: #2a1b0a;   /* Rich coffee title */
+  --color-muted: #735f47;   /* Leather binding gray-brown */
+  --color-text: #21160a;    /* Charcoal ink */
+  
+  --border-primary: #d5c7ad;
+  --border-secondary: #c7b696;
 }
 
 /* Custom gorgeous medieval scrollbars and scroll effects */
@@ -25,15 +60,15 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0f1115;
+  background: var(--bg-deep);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e232b;
-  border: 1px solid #c5a059/30;
+  background: var(--bg-card);
+  border: 1px solid var(--color-accent);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #c5a059;
+  background: var(--color-accent);
 }
 
 /* Custom medieval fantasy glow text & button effects */
@@ -47,5 +82,14 @@
 }
 .gold-glow-button:hover {
   box-shadow: 0 0 20px rgba(197, 160, 89, 0.35);
+}
+
+/* Hide scrollbar utility for touch device horizontal swipe views */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 }
 
